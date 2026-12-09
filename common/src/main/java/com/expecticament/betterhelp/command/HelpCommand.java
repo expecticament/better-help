@@ -9,7 +9,6 @@ import com.expecticament.betterhelp.util.CommandDispatcherUtil;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.ParseResults;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.context.ParsedCommandNode;
 import com.mojang.brigadier.context.StringRange;
@@ -22,6 +21,9 @@ import com.mojang.brigadier.tree.CommandNode;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SuggestionBox;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
@@ -42,25 +44,25 @@ public final class HelpCommand {
 
         CommandDispatcherUtil.unregisterCommand(dispatcher, commandName);
 
-        CustomClickActions.register(PAGE_CLICK_ID, (player, tag) -> showPage(player.createCommandSourceStack(), Pagination.readPage(tag)));
+        CustomClickActions.register(PAGE_CLICK_ID, (player, tag) -> showPage(player.createCommandSourceStack(), dispatcher, Pagination.readPage(tag)));
 
         dispatcher.register(
                 Commands.literal(commandName)
-                        .executes(ctx -> showPage(ctx.getSource(), 1))
-                        .then(Commands.argument("command", StringArgumentType.greedyString())
-                                .suggests(suggestCommands(dispatcher))
-                                .executes(ctx -> showCommandHelp(ctx.getSource(), StringArgumentType.getString(ctx, "command")))
+                        .executes(ctx -> showPage(ctx.getSource(), dispatcher, 1))
+                        .then(Commands.argument("command", StringArgument.greedyString())
+                                .suggests(suggestCommands())
+                                .executes(ctx -> showCommandHelp(ctx.getSource(), dispatcher, StringArgument.getString(ctx, "command")))
                         )
         );
     }
 
-    private static @NotNull SuggestionProvider<CommandSourceStack> suggestCommands(@NotNull CommandDispatcher<CommandSourceStack> dispatcher) {
-        return (context, builder) -> {
+    private static @NotNull SuggestionProvider<CommandSourceStack> suggestCommands() {
+        return SuggestionProviders.serverOnly((server, context, builder) -> {
             String remaining = builder.getRemaining();
-            ParseResults<CommandSourceStack> parse = dispatcher.parse(remaining, context.getSource());
+            SuggestionBox.Result parse = server.getCommands().suggestionBox().parse(remaining, context.getSource());
 
-            return dispatcher.getCompletionSuggestions(parse).thenApply(suggestions -> offsetSuggestions(suggestions, builder.getStart()));
-        };
+            return parse.computeSuggestions().thenApply(suggestions -> offsetSuggestions(suggestions, builder.getStart()));
+        });
     }
 
     private static @NotNull Suggestions offsetSuggestions(@NotNull Suggestions suggestions, int offset) {
@@ -80,9 +82,7 @@ public final class HelpCommand {
         return StringRange.between(range.getStart() + offset, range.getEnd() + offset);
     }
 
-    private static int showPage(@NotNull CommandSourceStack source, int page) {
-        CommandDispatcher<CommandSourceStack> dispatcher = source.getServer().getCommands().getDispatcher();
-
+    private static int showPage(@NotNull CommandSourceStack source, @NotNull CommandDispatcher<CommandSourceStack> dispatcher, int page) {
         Map<String, List<String>> aliasesByCommand = CommandDispatcherUtil.getAliasesByCommand(dispatcher, source);
 
         List<String> commands = dispatcher.getRoot().getChildren().stream()
@@ -112,12 +112,10 @@ public final class HelpCommand {
         return Command.SINGLE_SUCCESS;
     }
 
-    private static int showCommandHelp(@NotNull CommandSourceStack source, @NotNull String commandInput) throws CommandSyntaxException {
-        CommandDispatcher<CommandSourceStack> dispatcher = source.getServer().getCommands().getDispatcher();
-
+    private static int showCommandHelp(@NotNull CommandSourceStack source, @NotNull CommandDispatcher<CommandSourceStack> dispatcher, @NotNull String commandInput) throws CommandSyntaxException {
         String input = commandInput.trim();
         if (input.isBlank()) {
-            return showPage(source, 1);
+            return showPage(source, dispatcher, 1);
         }
 
         ParseResults<CommandSourceStack> parse = dispatcher.parse(input, source);
