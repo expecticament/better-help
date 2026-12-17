@@ -46,11 +46,23 @@ Examples:
 /help advancement grant @s everything
 ```
 
+## 📦 Installation
+
+| Mod loader  | Required dependencies  |
+|---|---|
+| Fabric | [Fabric API](https://modrinth.com/mod/fabric-api) |
+| NeoForge | None |
+
+- **Singleplayer:** place the mod in your client's `mods` folder.
+- **Server:** place the mod in your server's `mods` folder. Players don't need to install it.
+
+You can download the mod from [Modrinth](https://modrinth.com/mod/better-help), [CurseForge](https://www.curseforge.com/minecraft/mc-mods/better-help), or [GitHub Releases](https://github.com/expecticament/better-help/releases).
+
 ## 🖼️ Screenshots
 <p align="center">
-  <img alt="Paginated /help command list" src="static/help.png" width="32%">
-  <img alt="Argument descriptions" src="static/arguments.png" width="32%">
-  <img alt="Mod attribution with a homepage link" src="static/attribution.png" width="32%">
+  <img alt="Paginated /help command list" src="static/help.png" width="98.5%">
+  <img alt="Argument descriptions" src="static/arguments.png" width="49%">
+  <img alt="Mod attribution with a homepage link" src="static/attribution.png" width="49%">
 </p>
 
 ## 💻 For mod developers
@@ -69,7 +81,7 @@ Add descriptions with your mod's language files - no dependency or API needed:
 ## ❓ FAQ
 
 **If Better /help is installed on a server, do players also need to install it?**<br>
-No. It is a server-side mod. Clients do not need it.
+No. Better /help a server-side mod.
 
 **Does it work in singleplayer?**<br>
 Yes.
@@ -80,7 +92,7 @@ Yes, but without their descriptions or other metadata. Usage is still shown.
 **Can I include it in a modpack?**<br>
 Yes. No need to ask for permission.
 
-## 🔨 How to build
+## 🔨 Building from source
 
 Requirements: a compatible JDK (see `java_version` in `gradle.properties`). [Eclipse Temurin](https://adoptium.net/) is recommended.
 
@@ -88,9 +100,9 @@ Requirements: a compatible JDK (see `java_version` in `gradle.properties`). [Ecl
 ./gradlew build
 ```
 
-Where to find the jars:
+Where to find the JARs:
 
-| Loader   | Output                 |
-|----------|------------------------|
-| Fabric   | `fabric/build/libs/`   |
+| Module | Output |
+|---|---|
+| Fabric | `fabric/build/libs/` |
 | NeoForge | `neoforge/build/libs/` |
