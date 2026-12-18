@@ -81,7 +81,7 @@ Add descriptions with your mod's language files - no dependency or API needed:
 ## ❓ FAQ
 
 **If Better /help is installed on a server, do players also need to install it?**<br>
-No. Better /help a server-side mod.
+No. Better /help is a server-side mod.
 
 **Does it work in singleplayer?**<br>
 Yes.
